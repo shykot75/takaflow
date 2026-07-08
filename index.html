@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>TakaFlow Mobile - Master Ledger & Budget Optimizer</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            900: '#064e3b',
+                        },
+                        bkash: {
+                            DEFAULT: '#e2125d',
+                            light: '#fff1f2',
+                            border: '#fecdd3',
+                            hover: '#be124d'
+                        },
+                        navy: {
+                            800: '#1e293b',
+                            900: '#0f172a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 999px;
+        }
+        
+        /* Master Print Optimization (Screenshot_73.png Design Match) */
+        @media print {
+            body {
+                background: white !important;
+                color: black !important;
+                font-size: 11px;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            /* Hide all non-essential UI elements dynamically */
+            header, nav, select, button, .no-print, #tab-inputs, #tab-daily, #tab-dashboard, .toast-alert {
+                display: none !important;
+            }
+            main {
+                max-width: 100% !important;
+                width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            #tab-statement {
+                display: block !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                box-shadow: none !important;
+                border: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            .print-border {
+                border: 1px solid #e2e8f0 !important;
+                border-radius: 16px !important;
+                padding: 20px !important;
+                margin-bottom: 20px !important;
+                box-shadow: none !important;
+                background: white !important;
+            }
+            .print-full {
+                width: 100% !important;
+                max-width: 100% !important;
+                border: none !important;
+            }
+            table {
+                width: 100% !important;
+                border-collapse: collapse !important;
+            }
+            th, td {
+                padding: 8px 12px !important;
+                border-bottom: 1px solid #f1f5f9 !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col pb-24">
+
+    <!-- Top Mobile Sticky Header -->
+    <header class="bg-white border-b border-slate-200/80 sticky top-0 z-40 no-print shadow-sm">
+        <div class="max-w-md mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <div class="p-1.5 bg-brand-600 rounded-xl text-white shadow-md">
+                    <!-- SVG Taka Wallet Icon -->
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-base font-black tracking-tight text-slate-850 flex items-center gap-1">
+                        Taka<span class="text-brand-600">Flow</span>
+                    </h1>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-1.5">
+                <!-- Reset Button -->
+                <button onclick="resetAll()" title="Reset All Data" class="p-2 bg-slate-100 hover:bg-slate-200 rounded-xl transition-all">
+                    <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 12c0-1.232-.046-2.453-.138-3.662a4.006 4.006 0 00-3.7-3.7 48.656 48.656 0 00-7.324 0 4.006 4.006 0 00-3.7 3.7c-.017.22-.032.441-.046.662M19.5 12l3-3m-3 3l-3-3m-12 3c0 1.232.046 2.453.138 3.662a4.006 4.006 0 003.7 3.7 48.656 48.656 0 007.324 0 4.006 4.006 0 003.7-3.7c.017-.22.032-.441.046-.662M4.5 12l3 3m-3-3l-3 3"></path>
+                    </svg>
+                </button>
+                <!-- Export PDF / Print -->
+                <button onclick="exportToPDF()" class="px-3 py-1.5 bg-brand-600 hover:bg-brand-700 text-xs font-bold rounded-xl text-white transition-all flex items-center gap-1 shadow-md shadow-emerald-200">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+                    </svg>
+                    PDF
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-grow max-w-md mx-auto w-full px-4 py-4 space-y-4 print-full">
+        
+        <!-- Error / Alert Message Banner -->
+        <div id="toastAlert" class="hidden bg-rose-50 border border-rose-200 text-rose-800 px-4 py-3 rounded-2xl flex items-start gap-2.5 transition-all shadow-sm no-print">
+            <svg class="w-5 h-5 text-rose-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+            </svg>
+            <div class="text-xs">
+                <span class="font-bold">হিসাবের সতর্কতা:</span>
+                <p id="toastMessage" class="text-rose-700 mt-0.5"></p>
+            </div>
+        </div>
+
+        <!-- System Reset Confirmation Banner -->
+        <div id="resetSuccessAlert" class="hidden bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 rounded-2xl flex items-center gap-2.5 transition-all shadow-sm no-print">
+            <svg class="w-5 h-5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+            <span class="text-xs font-semibold">সফলভাবে সমস্ত ডাটা রিসেট করা হয়েছে!</span>
+        </div>
+
+        <!-- Dynamic Month Roll-over Modal Notification -->
+        <div id="rolloverModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+            <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4 border border-emerald-100">
+                <div class="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                    </svg>
+                </div>
+                <div class="space-y-1">
+                    <h3 class="font-black text-slate-800 text-base">নতুন মাস সনাক্ত করা হয়েছে!</h3>
+                    <p class="text-xs text-slate-500 leading-relaxed">পূর্ববর্তী মাসের হিসাব নিরাপদে সংরক্ষিত আছে। আপনি কি পূর্ববর্তী মাসের ফিক্সড খরচগুলো (যেমন: বাসা ভাড়া, বিদ্যুৎ, ইন্টারনেট বিল) কপি করে এই মাসে চালু করতে চান?</p>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="declineCarryForward()" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-600 rounded-xl transition-all">নতুনভাবে শুরু করুন</button>
+                    <button onclick="acceptCarryForward()" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-xs font-bold text-white rounded-xl transition-all">হ্যাঁ, কপি করুন</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 1: INPUT PANELS -->
+        <section id="tab-inputs" class="space-y-4 no-print">
+            
+            <!-- Core Setup Card -->
+            <div class="bg-white p-5 rounded-3xl border border-slate-200/60 shadow-sm space-y-4">
+                <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                    <h2 class="text-xs font-black tracking-widest text-emerald-600 uppercase flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        ১. কোর সেটআপ (Core Setup)
+                    </h2>
+                    
+                    <!-- Month Selector -->
+                    <div class="relative">
+                        <select id="monthSelector" onchange="handleMonthSelectionChange()" class="bg-slate-50 border border-slate-200 text-xs font-bold rounded-xl px-2.5 py-1.5 text-slate-700 focus:outline-none focus:ring-1 focus:ring-emerald-500">
+                            <option value="January">January</option>
+                            <option value="February">February</option>
+                            <option value="March">March</option>
+                            <option value="April">April</option>
+                            <option value="May">May</option>
+                            <option value="June">June</option>
+                            <option value="July">July</option>
+                            <option value="August">August</option>
+                            <option value="September">September</option>
+                            <option value="October">October</option>
+                            <option value="November">November</option>
+                            <option value="December">December</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Input: Cycle Reset Date Day -->
+                <div class="space-y-1">
+                    <label class="block text-xs font-bold text-slate-500 flex justify-between">
+                        <span>Monthly Cycle Start Day (চক্র শুরুর দিন)</span>
+                        <span class="text-emerald-600 font-black">Day <span id="cycleDayLabel">7</span></span>
+                    </label>
+                    <input type="number" id="cycleStartDay" value="7" min="1" max="28" oninput="saveAndCalculate()"
+                        class="block w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white text-sm font-semibold text-slate-800">
+                    <p class="text-[10px] text-slate-400">আপনার বেতনের দিন সিলেক্ট করুন (যেমন: ৭ তারিখ)। পরবর্তী মাসের ঐ দিনের আগের দিন পর্যন্ত চক্র নির্ধারণ হবে।</p>
+                </div>
+
+                <!-- Input: Base Money -->
+                <div class="space-y-1">
+                    <label class="block text-xs font-bold text-slate-500">Base Money ( শুরুর মোট টাকা )</label>
+                    <div class="relative rounded-xl">
+                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                            <span class="text-slate-400 text-xs font-bold">৳</span>
+                        </div>
+                        <input type="number" id="baseMoney" value="32000" oninput="saveAndCalculate()"
+                            class="block w-full pl-8 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white text-sm font-semibold text-slate-800">
+                    </div>
+                </div>
+
+                <!-- Input: Direct Deposit -->
+                <div class="space-y-1">
+                    <label class="block text-xs font-bold text-slate-500">Bank Deposit / Savings ( ডাইরেক্ট ডিপোজিট )</label>
+                    <div class="relative rounded-xl">
+                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                            <span class="text-slate-400 text-xs font-bold">৳</span>
+                        </div>
+                        <input type="number" id="deposit" value="4000" oninput="saveAndCalculate()"
+                            class="block w-full pl-8 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white text-sm font-semibold text-slate-800">
+                    </div>
+                </div>
+
+                <!-- Input: Household Budget -->
+                <div class="space-y-1">
+                    <label class="block text-xs font-bold text-slate-500">Family Budget Allocation ( বাসার মোট বাজেট )</label>
+                    <div class="relative rounded-xl">
+                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                            <span class="text-slate-400 text-xs font-bold">৳</span>
+                        </div>
+                        <input type="number" id="familyBudget" value="18500" oninput="saveAndCalculate()"
+                            class="block w-full pl-8 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white text-sm font-black text-emerald-600">
+                    </div>
+                </div>
+            </div>
+
+            <!-- DYNAMIC FAMILY EXPENSES SPLITTER -->
+            <div class="bg-white p-5 rounded-3xl border border-slate-200/60 shadow-sm space-y-4">
+                <div class="flex justify-between items-center pb-2 border-b border-slate-100">
+                    <h3 class="text-xs font-black tracking-widest text-pink-600 uppercase flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-pink-500"></span>
+                        ২. ফ্যামিলি খরচের তালিকা (Family Splitter)
+                    </h3>
+                </div>
+
+                <!-- Custom Family Cost Adder Box -->
+                <div class="bg-slate-50 p-3 rounded-2xl border border-slate-100 space-y-3">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">ফ্যামিলি খরচের আইটেম যুক্ত করুন</span>
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="text" id="famItemName" placeholder="খরচের নাম (যেমন: বাড়ি ভাড়া)" class="px-3 py-2 bg-white text-xs rounded-xl border border-slate-200 text-slate-800 focus:outline-none">
+                        <input type="number" id="famItemCost" placeholder="টাকা (৳)" class="px-3 py-2 bg-white text-xs rounded-xl border border-slate-200 text-slate-800 focus:outline-none font-sans">
+                    </div>
+                    <div class="flex items-center justify-between gap-2">
+                        <label class="flex items-center gap-1.5 cursor-pointer text-xs">
+                            <input type="checkbox" id="famItemIsBkash" checked class="rounded border-slate-300 text-pink-600 focus:ring-0">
+                            <span class="text-slate-500 font-medium text-[11px]">বিকাশ (Cashless) নাকি?</span>
+                        </label>
+                        <button onclick="addFamilyItem()" class="px-3 py-1.5 bg-brand-600 hover:bg-brand-700 text-white text-[11px] font-bold rounded-lg transition-all shadow-sm">
+                            + যুক্ত করুন
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Dynamic Family Cost Render Items -->
+                <div id="familyCostList" class="space-y-1.5 max-h-48 overflow-y-auto">
+                    <!-- Injected via JS -->
+                </div>
+            </div>
+
+            <!-- DYNAMIC PERSONAL EXPENSES SPLITTER -->
+            <div class="bg-white p-5 rounded-3xl border border-slate-200/60 shadow-sm space-y-4">
+                <div class="flex justify-between items-center pb-2 border-b border-slate-100">
+                    <h3 class="text-xs font-black tracking-widest text-indigo-600 uppercase flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+                        ৩. পার্সোনাল ফিক্সড খরচ (Personal Splits)
+                    </h3>
+                </div>
+
+                <!-- Custom Personal Cost Adder Box -->
+                <div class="bg-slate-50 p-3 rounded-2xl border border-slate-100 space-y-3">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">পার্সোনাল ফিক্সড খরচ যুক্ত করুন</span>
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="text" id="persItemName" placeholder="আইটেম (যেমন: ইন্টারনেট বিল)" class="px-3 py-2 bg-white text-xs rounded-xl border border-slate-200 text-slate-800 focus:outline-none">
+                        <input type="number" id="persItemCost" placeholder="টাকা (৳)" class="px-3 py-2 bg-white text-xs rounded-xl border border-slate-200 text-slate-800 focus:outline-none font-sans">
+                    </div>
+                    <div class="flex items-center justify-between gap-2">
+                        <label class="flex items-center gap-1.5 cursor-pointer text-xs">
+                            <input type="checkbox" id="persItemIsBkash" checked class="rounded border-slate-300 text-indigo-600 focus:ring-0">
+                            <span class="text-slate-500 font-medium text-[11px]">বিকাশ (bKash) নাকি?</span>
+                        </label>
+                        <button onclick="addPersonalItem()" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold rounded-lg transition-all shadow-sm">
+                            + যুক্ত করুন
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Dynamic Personal Cost Render Items -->
+                <div id="personalCostList" class="space-y-1.5 max-h-48 overflow-y-auto">
+                    <!-- Injected via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: DAILY EXPENSES TRACKER -->
+        <section id="tab-daily" class="space-y-4 hidden no-print">
+            <div class="bg-white p-5 rounded-3xl border border-slate-200/60 shadow-sm space-y-4">
+                <div class="pb-2 border-b border-slate-100">
+                    <h2 class="text-xs font-black tracking-widest text-amber-600 uppercase flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                        দৈনিক হাত খরচ ট্র্যাকার (Daily Spent Tracker)
+                    </h2>
+                </div>
+
+                <!-- Add Daily Expense Widget -->
+                <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-100 space-y-3">
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="text" id="dailyItemName" placeholder="কিসের পেছনে খরচ? (যেমন: রিকশা)" class="px-3 py-2 bg-white text-xs rounded-xl border border-slate-200 text-slate-800 focus:outline-none">
+                        <input type="number" id="dailyItemCost" placeholder="টাকা (৳)" class="px-3 py-2 bg-white text-xs rounded-xl border border-slate-200 text-slate-800 focus:outline-none font-sans">
+                    </div>
+                    <div class="flex items-center justify-between gap-2">
+                        <select id="dailyItemType" class="bg-white text-xs rounded-xl border border-slate-200 px-2 py-1.5 text-slate-700 focus:outline-none">
+                            <option value="cash">Nogod (Cash)</option>
+                            <option value="bkash">bKash (বিকাশ)</option>
+                        </select>
+                        <button onclick="addDailyExpense()" class="px-4 py-1.5 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-xl transition-all shadow-sm shadow-amber-100">
+                            + খরচ যোগ করুন
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Dynamic Daily Spent Lists -->
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center text-xs text-slate-400 px-1 font-bold">
+                        <span>খরচের বিবরণ</span>
+                        <span>পরিমাণ</span>
+                    </div>
+                    <div id="dailyExpenseList" class="space-y-1.5 max-h-80 overflow-y-auto">
+                        <!-- Injected via JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: DASHBOARD PANELS -->
+        <section id="tab-dashboard" class="space-y-4 hidden no-print">
+            
+            <!-- Card A: Family Allocation Split -->
+            <div class="bg-white rounded-3xl border border-slate-200/60 shadow-sm p-5 relative flex flex-col justify-between">
+                <div>
+                    <div class="flex justify-between items-start">
+                        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">🏠 বাসার ফ্যামিলি বাজেট বন্টন</span>
+                        <span class="px-2 py-0.5 text-[10px] bg-pink-50 text-pink-600 font-bold rounded-lg border border-pink-200/50">Split Report</span>
+                    </div>
+                    
+                    <div class="mt-4 space-y-2.5 text-sm">
+                        <div class="flex justify-between text-slate-500">
+                            <span>মোট ফ্যামিলি বরাদ্দ (Family Budget):</span>
+                            <span class="font-bold text-slate-800" id="dashTotalFamily">৳ 18,500</span>
+                        </div>
+                        <div class="flex justify-between text-slate-500">
+                            <span>(-) বিকাশ বা ক্যাশলেস খরচ (bKash Split):</span>
+                            <span class="font-bold text-pink-600" id="dashTotalFamBkash">৳ 9,000</span>
+                        </div>
+                        <div class="flex justify-between text-slate-500">
+                            <span>(-) ডাইরেক্ট ক্যাশ খরচ (Direct Cash Split):</span>
+                            <span class="font-bold text-slate-700" id="dashTotalFamCash">৳ 0</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-6 pt-4 border-t border-slate-100 flex justify-between items-center">
+                    <span class="text-slate-800 font-bold text-xs">💰 বাসায় নগদ দিতে হবে (Net Hand Cash):</span>
+                    <span class="text-lg font-black text-emerald-600" id="dashHandCash">৳ 9,500</span>
+                </div>
+            </div>
+
+            <!-- Card B: Pocket Balance & Daily Spending -->
+            <div class="bg-white rounded-3xl border border-slate-200/60 shadow-sm p-5 relative flex flex-col justify-between">
+                <div>
+                    <div class="flex justify-between items-start">
+                        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">🙋‍♂️ পার্সোনাল পকেট ব্যালেন্স</span>
+                        <span class="px-2 py-0.5 text-[10px] bg-indigo-50 text-indigo-600 font-bold rounded-lg border border-indigo-200/50">My Balance</span>
+                    </div>
+                    <div class="mt-4 space-y-2.5 text-sm">
+                        <div class="flex justify-between text-slate-500">
+                            <span>মোট বিকাশ খরচ (Total bKash Spent):</span>
+                            <span class="font-bold text-slate-700" id="dashTotalBkash">৳ 10,100</span>
+                        </div>
+                        <div class="flex justify-between text-slate-500">
+                            <span>মোট ফিক্সড খরচ (Committed Outflow):</span>
+                            <span class="font-bold text-slate-700" id="dashTotalOutflow">৳ 22,600</span>
+                        </div>
+                        <div class="flex justify-between text-slate-500">
+                            <span>আজ পর্যন্ত দৈনিক খরচ (Daily Log Total):</span>
+                            <span class="font-bold text-amber-600" id="dashDailySpendsTotal">৳ 0</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Pocket Balance Box -->
+                    <div class="mt-4 bg-emerald-50 border border-emerald-100 rounded-2xl p-3 flex justify-between items-center">
+                        <span class="text-xs font-bold text-emerald-800">খরচযোগ্য অবশিষ্ট পকেট মানি:</span>
+                        <span class="text-base font-black text-emerald-700" id="dashPersonalAvailable">৳ 9,400</span>
+                    </div>
+                </div>
+                
+                <div class="mt-6 pt-4 border-t border-slate-100 flex justify-between items-center">
+                    <span class="text-slate-700 font-bold text-xs">📅 অবশিষ্ট দৈনিক খরচ বাজেট:</span>
+                    <div class="text-right">
+                        <span class="text-base font-black text-indigo-600 block" id="dashDailyAvg">৳ 313</span>
+                        <span class="text-[9px] text-slate-400 block font-medium" id="dashDaysLabel">Based on 30 Days</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: STATEMENT & LEDGER (Print Optimized - Matches Screenshot_73.png exactly) -->
+        <section id="tab-statement" class="space-y-4">
+            
+            <!-- Formal Printable Statement Header -->
+            <div class="text-slate-900 mb-6 border-b pb-4">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <h2 class="text-xl font-black text-slate-800">TakaFlow Budget Statement</h2>
+                        <p class="text-xs text-slate-500 mt-1">পূর্ণাঙ্গ খরচের হিসাব এবং ট্রানজিশন বিবরণী।</p>
+                        <!-- Added Billing Cycle visual marker -->
+                        <p class="text-[10px] text-slate-600 font-bold mt-1 bg-emerald-50 text-emerald-800 border border-emerald-100 px-2.5 py-1 rounded-lg inline-block">
+                            চক্রের মেয়াদ: <span id="cycleRangeLabel">০৭ জুলাই, ২০২৬ - ০৬ আগস্ট, ২০২৬</span>
+                        </p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-xs font-bold">মাস: <span id="printMonthName" class="text-emerald-600 font-black">July</span></p>
+                        <p class="text-[10px] text-slate-400">রিপোর্ট জেনারেট সময়: <span id="printDateString">৮ জুলাই, ২০২৬</span></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Summary Sheet Block -->
+            <div class="bg-white p-5 rounded-3xl border border-slate-200/60 print-border shadow-sm space-y-4">
+                <h3 class="text-xs font-bold uppercase tracking-widest text-slate-400 print:text-slate-600 border-b border-slate-100 pb-2 flex justify-between items-center">
+                    <span>📋 এক নজরে বাজেট সামারি (<span id="summaryMonthName">July</span>)</span>
+                    <span class="no-print text-[9px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded font-bold">Statement Summary</span>
+                </h3>
+                
+                <div class="grid grid-cols-2 gap-4 text-xs font-sans">
+                    <div>
+                        <span class="text-slate-400 block font-semibold text-[11px]">মোট বাজেট শুরু (Base Money):</span>
+                        <span id="statBase" class="text-sm font-black text-slate-800">৳ 32,000</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 block font-semibold text-[11px]">সঞ্চয় (Bank/Deposit):</span>
+                        <span id="statSavings" class="text-sm font-bold text-emerald-600">৳ 4,000</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 block font-semibold text-[11px]">মোট ফ্যামিলি বাজেট বরাদ্দ:</span>
+                        <span id="statFamilyBudget" class="text-sm font-bold text-slate-800">৳ 18,500</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 block font-semibold text-[11px]">বাসায় নগদ দিতে হবে (Hand Cash):</span>
+                        <span id="statHandCash" class="text-sm font-black text-emerald-600">৳ 9,000</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 block font-semibold text-[11px]">মোট ক্যাশলেস বিকাশ আউটফ্লো:</span>
+                        <span id="statTotalBkash" class="text-sm font-bold text-pink-600">৳ 11,130</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 block font-semibold text-[11px]">দৈনিক লগ খরচের মোট পরিমাণ:</span>
+                        <span id="statDailyTotal" class="text-sm font-bold text-amber-600">৳ 500</span>
+                    </div>
+                    <div class="col-span-2 pt-2 border-t border-slate-100">
+                        <span class="text-slate-400 block font-bold text-[11px]">অবশিষ্ট পকেট ক্যাশ (Pocket Remaining):</span>
+                        <span id="statPocket" class="text-base font-black text-indigo-600">৳ 5,870</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ledger Table Container -->
+            <div class="bg-white rounded-3xl border border-slate-200/60 overflow-hidden print-border shadow-sm">
+                <div class="px-4 py-3 bg-slate-50/50 border-b border-slate-150 flex justify-between items-center">
+                    <span class="text-xs font-bold uppercase text-slate-500 tracking-wider">ধাপ-অনুযায়ী ট্রানজিশন লেজার</span>
+                    <span class="text-[10px] text-slate-400">Progressive Balance Flow</span>
+                </div>
+                
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead>
+                            <tr class="bg-slate-50/30 text-slate-500 font-bold border-b border-slate-150">
+                                <th class="py-2.5 px-3 text-center">ধাপ</th>
+                                <th class="py-2.5 px-3">লেনদেন বিবরণী</th>
+                                <th class="py-2.5 px-3 text-right">আউটফ্লো</th>
+                                <th class="py-2.5 px-3 text-right">অবশিষ্ট ব্যালেন্স</th>
+                            </tr>
+                        </thead>
+                        <tbody id="statementRows" class="divide-y divide-slate-100 text-slate-700">
+                            <!-- Dynamic Rows Injected -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Fixed Mobile Bottom Navigation Tab bar (Always Visible & Fixed on Mobile) -->
+    <nav class="bg-white border-t border-slate-200/80 py-2.5 fixed bottom-0 left-0 right-0 z-40 no-print shadow-lg max-w-md mx-auto">
+        <div class="grid grid-cols-4 text-[10px] text-center text-slate-400 font-semibold">
+            <button onclick="switchTab('inputs')" id="navBtn-inputs" class="flex flex-col items-center gap-0.5 text-brand-600">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 11-3 0m3 0a1.5 1.5 0 10-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-9.75 0h9.75"></path>
+                </svg>
+                ইনপুট (Setup)
+            </button>
+            <button onclick="switchTab('daily')" id="navBtn-daily" class="flex flex-col items-center gap-0.5 hover:text-slate-600">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                দৈনিক খরচ
+            </button>
+            <button onclick="switchTab('dashboard')" id="navBtn-dashboard" class="flex flex-col items-center gap-0.5 hover:text-slate-600">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 14.25v2.25m3-4.5v4.5m3-6.75v6.75m3-9v9M6 20.25h12A2.25 2.25 0 0020.25 18V6A2.25 2.25 0 0018 3.75H6A2.25 2.25 0 003.75 6v12A2.25 2.25 0 006 20.25z"></path>
+                </svg>
+                ড্যাশবোর্ড
+            </button>
+            <button onclick="switchTab('statement')" id="navBtn-statement" class="flex flex-col items-center gap-0.5 hover:text-slate-600">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"></path>
+                </svg>
+                স্টেটমেন্ট
+            </button>
+        </div>
+    </nav>
+
+    <!-- Controller Logic JavaScript -->
+    <script>
+        
+        const BASE_STORAGE_KEY = "TakaFlow_MonthlyData_v6";
+        const LAST_ACTIVE_MONTH_KEY = "TakaFlow_LastActiveMonth_v6";
+
+        // Solid Defaults
+        const DEFAULT_FAMILY_ITEMS_TEMPLATE = [
+            { id: 1, name: "বাড়ি ভাড়া (House Rent)", amount: 7000, isBkash: true },
+            { id: 2, name: "বিদ্যুৎ বিল (Electricity Bill)", amount: 2000, isBkash: true }
+        ];
+
+        const DEFAULT_PERSONAL_ITEMS_TEMPLATE = [
+            { id: 1, name: "ইন্টারনেট বিল (Net Bill)", amount: 500, isBkash: true },
+            { id: 2, name: "বিকাশ সঞ্চয় স্কিম", amount: 600, isBkash: true }
+        ];
+
+        // Runtime State
+        let currentMonth = "July";
+        let cycleStartDay = 7;
+        let familyItems = [];
+        let personalItems = [];
+        let dailyExpenses = [];
+        let currentTab = "inputs";
+
+        // Swaps tab views dynamically
+        function switchTab(targetTab) {
+            currentTab = targetTab;
+            
+            document.getElementById('tab-inputs').classList.add('hidden');
+            document.getElementById('tab-daily').classList.add('hidden');
+            document.getElementById('tab-dashboard').classList.add('hidden');
+            document.getElementById('tab-statement').classList.add('hidden');
+            
+            document.getElementById(`tab-${targetTab}`).classList.remove('hidden');
+
+            ['inputs', 'daily', 'dashboard', 'statement'].forEach(tab => {
+                const navBtn = document.getElementById(`navBtn-${tab}`);
+                if (tab === targetTab) {
+                    navBtn.className = "flex flex-col items-center gap-0.5 text-brand-600 font-extrabold";
+                } else {
+                    navBtn.className = "flex flex-col items-center gap-0.5 text-slate-400 hover:text-slate-600 font-semibold";
+                }
+            });
+        }
+
+        // Handles changing the active month in selector dropdown
+        function handleMonthSelectionChange() {
+            const requestedMonth = document.getElementById('monthSelector').value;
+            switchMonthDatabase(requestedMonth);
+        }
+
+        // Swaps active database state to selected Month
+        function switchMonthDatabase(month) {
+            const allDb = getCompleteDatabase();
+            currentMonth = month;
+            localStorage.setItem(LAST_ACTIVE_MONTH_KEY, month);
+
+            if (allDb[month]) {
+                loadStateFromDatabase(allDb[month]);
+            } else {
+                const prevMonth = getPreviousMonthName(month);
+                if (allDb[prevMonth]) {
+                    document.getElementById('rolloverModal').classList.remove('hidden');
+                } else {
+                    loadFreshTemplates();
+                }
+            }
+            saveAndCalculate();
+        }
+
+        // Retrieve whole package of monthly records
+        function getCompleteDatabase() {
+            const raw = localStorage.getItem(BASE_STORAGE_KEY);
+            return raw ? JSON.parse(raw) : {};
+        }
+
+        function saveCompleteDatabase(db) {
+            localStorage.setItem(BASE_STORAGE_KEY, JSON.stringify(db));
+        }
+
+        // Carry Forward: Accept copying fixed categories from last active month
+        function acceptCarryForward() {
+            const allDb = getCompleteDatabase();
+            const prevMonth = getPreviousMonthName(currentMonth);
+            const templateSource = allDb[prevMonth];
+
+            if (templateSource) {
+                familyItems = (templateSource.familyItems || []).map(i => ({ ...i, id: Date.now() + Math.random() }));
+                personalItems = (templateSource.personalItems || []).map(i => ({ ...i, id: Date.now() + Math.random() }));
+                
+                document.getElementById('baseMoney').value = templateSource.config.baseMoney || 32000;
+                document.getElementById('deposit').value = templateSource.config.deposit || 4000;
+                document.getElementById('familyBudget').value = templateSource.config.familyBudgetInput || 18500;
+                document.getElementById('cycleStartDay').value = templateSource.config.cycleStartDay || 7;
+            } else {
+                loadFreshTemplates();
+            }
+
+            dailyExpenses = []; // Start fresh month without daily spends logs
+            document.getElementById('rolloverModal').classList.add('hidden');
+            saveAndCalculate();
+        }
+
+        // Carry Forward: Decline and start completely clean
+        function declineCarryForward() {
+            loadFreshTemplates();
+            document.getElementById('rolloverModal').classList.add('hidden');
+            saveAndCalculate();
+        }
+
+        function loadFreshTemplates() {
+            familyItems = DEFAULT_FAMILY_ITEMS_TEMPLATE.map(i => ({...i}));
+            personalItems = DEFAULT_PERSONAL_ITEMS_TEMPLATE.map(i => ({...i}));
+            dailyExpenses = [];
+            
+            document.getElementById('baseMoney').value = 32000;
+            document.getElementById('deposit').value = 4000;
+            document.getElementById('familyBudget').value = 18500;
+            document.getElementById('cycleStartDay').value = 7;
+        }
+
+        function loadStateFromDatabase(monthData) {
+            familyItems = monthData.familyItems || [];
+            personalItems = monthData.personalItems || [];
+            dailyExpenses = monthData.dailyExpenses || [];
+
+            document.getElementById('baseMoney').value = monthData.config.baseMoney || 32000;
+            document.getElementById('deposit').value = monthData.config.deposit || 4000;
+            document.getElementById('familyBudget').value = monthData.config.familyBudgetInput || 18500;
+            document.getElementById('cycleStartDay').value = monthData.config.cycleStartDay || 7;
+        }
+
+        function getPreviousMonthName(month) {
+            const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+            const index = months.indexOf(month);
+            if (index <= 0) return "December";
+            return months[index - 1];
+        }
+
+        // Dynamic Inline inputs for Family Cost Splitters
+        function updateFamilyItemName(id, val) {
+            const item = familyItems.find(i => i.id === id);
+            if(item) {
+                item.name = val;
+                saveAndCalculate(true);
+            }
+        }
+
+        function updateFamilyItemAmount(id, val) {
+            const item = familyItems.find(i => i.id === id);
+            if(item) {
+                item.amount = parseFloat(val) || 0;
+                saveAndCalculate(true);
+            }
+        }
+
+        function toggleFamilyItemBkash(id) {
+            const item = familyItems.find(i => i.id === id);
+            if(item) {
+                item.isBkash = !item.isBkash;
+                saveAndCalculate();
+            }
+        }
+
+        // Dynamic Inline inputs for Personal Cost Splitters
+        function updatePersonalItemName(id, val) {
+            const item = personalItems.find(i => i.id === id);
+            if(item) {
+                item.name = val;
+                saveAndCalculate(true);
+            }
+        }
+
+        function updatePersonalItemAmount(id, val) {
+            const item = personalItems.find(i => i.id === id);
+            if(item) {
+                item.amount = parseFloat(val) || 0;
+                saveAndCalculate(true);
+            }
+        }
+
+        function togglePersonalItemBkash(id) {
+            const item = personalItems.find(i => i.id === id);
+            if(item) {
+                item.isBkash = !item.isBkash;
+                saveAndCalculate();
+            }
+        }
+
+        // Dynamic Inline inputs for Daily spends tracker
+        function updateDailyExpenseName(id, val) {
+            const item = dailyExpenses.find(i => i.id === id);
+            if(item) {
+                item.name = val;
+                saveAndCalculate(true);
+            }
+        }
+
+        function updateDailyExpenseAmount(id, val) {
+            const item = dailyExpenses.find(i => i.id === id);
+            if(item) {
+                item.amount = parseFloat(val) || 0;
+                saveAndCalculate(true);
+            }
+        }
+
+        function toggleDailyExpenseType(id) {
+            const item = dailyExpenses.find(i => i.id === id);
+            if(item) {
+                item.type = item.type === 'bkash' ? 'cash' : 'bkash';
+                saveAndCalculate();
+            }
+        }
+
+        // Add family cost category
+        function addFamilyItem() {
+            const nameEl = document.getElementById('famItemName');
+            const costEl = document.getElementById('famItemCost');
+            const isBkashEl = document.getElementById('famItemIsBkash');
+
+            const name = nameEl.value.trim();
+            const amount = parseFloat(costEl.value) || 0;
+            const isBkash = isBkashEl.checked;
+
+            if(!name || amount <= 0) return;
+
+            familyItems.push({
+                id: Date.now() + Math.random(),
+                name: name,
+                amount: amount,
+                isBkash: isBkash
+            });
+
+            nameEl.value = "";
+            costEl.value = "";
+            isBkashEl.checked = true;
+
+            saveAndCalculate();
+        }
+
+        function deleteFamilyItem(id) {
+            familyItems = familyItems.filter(item => item.id !== id);
+            saveAndCalculate();
+        }
+
+        // Add personal cost category
+        function addPersonalItem() {
+            const nameEl = document.getElementById('persItemName');
+            const costEl = document.getElementById('persItemCost');
+            const isBkashEl = document.getElementById('persItemIsBkash');
+
+            const name = nameEl.value.trim();
+            const amount = parseFloat(costEl.value) || 0;
+            const isBkash = isBkashEl.checked;
+
+            if(!name || amount <= 0) return;
+
+            personalItems.push({
+                id: Date.now() + Math.random(),
+                name: name,
+                amount: amount,
+                isBkash: isBkash
+            });
+
+            nameEl.value = "";
+            costEl.value = "";
+            isBkashEl.checked = true;
+
+            saveAndCalculate();
+        }
+
+        function deletePersonalItem(id) {
+            personalItems = personalItems.filter(item => item.id !== id);
+            saveAndCalculate();
+        }
+
+        // Add daily spending log item
+        function addDailyExpense() {
+            const nameEl = document.getElementById('dailyItemName');
+            const costEl = document.getElementById('dailyItemCost');
+            const typeEl = document.getElementById('dailyItemType');
+
+            const name = nameEl.value.trim();
+            const amount = parseFloat(costEl.value) || 0;
+            const type = typeEl.value;
+
+            if(!name || amount <= 0) return;
+
+            dailyExpenses.push({
+                id: Date.now() + Math.random(),
+                name: name,
+                amount: amount,
+                type: type
+            });
+
+            nameEl.value = "";
+            costEl.value = "";
+            typeEl.value = "cash";
+
+            saveAndCalculate();
+        }
+
+        function deleteDailyExpense(id) {
+            dailyExpenses = dailyExpenses.filter(item => item.id !== id);
+            saveAndCalculate();
+        }
+
+        // Main Calculation Thread and save configuration hook
+        function saveAndCalculate(skipListRedraw = false) {
+            const baseMoney = parseFloat(document.getElementById('baseMoney').value) || 0;
+            const deposit = parseFloat(document.getElementById('deposit').value) || 0;
+            const familyBudgetInput = parseFloat(document.getElementById('familyBudget').value) || 0;
+            cycleStartDay = parseInt(document.getElementById('cycleStartDay').value) || 7;
+
+            // Restrict cycle start day between 1 and 28 to avoid February month boundary issues
+            if (cycleStartDay < 1) cycleStartDay = 1;
+            if (cycleStartDay > 28) cycleStartDay = 28;
+            document.getElementById('cycleDayLabel').innerText = cycleStartDay;
+
+            // Sync month dropdown selector
+            document.getElementById('monthSelector').value = currentMonth;
+
+            // Save state inside complete nested package
+            const allDb = getCompleteDatabase();
+            allDb[currentMonth] = {
+                config: { baseMoney, deposit, familyBudgetInput, cycleStartDay },
+                familyItems: familyItems,
+                personalItems: personalItems,
+                dailyExpenses: dailyExpenses
+            };
+            saveCompleteDatabase(allDb);
+
+            // Compute Family Budget split allocations
+            let totalFamBkash = 0;
+            let totalFamCash = 0;
+            familyItems.forEach(item => {
+                if (item.isBkash) {
+                    totalFamBkash += item.amount;
+                } else {
+                    totalFamCash += item.amount;
+                }
+            });
+
+            const familyHandCash = familyBudgetInput - totalFamBkash;
+
+            // Compute Personal Committed splits
+            let totalPersFixedBkash = 0;
+            let totalPersFixedCash = 0;
+            personalItems.forEach(item => {
+                if (item.isBkash) {
+                    totalPersFixedBkash += item.amount;
+                } else {
+                    totalPersFixedCash += item.amount;
+                }
+            });
+
+            // Compute Daily Spends logs
+            let totalDailySpentBkash = 0;
+            let totalDailySpentCash = 0;
+            dailyExpenses.forEach(item => {
+                if (item.type === 'bkash') {
+                    totalDailySpentBkash += item.amount;
+                } else {
+                    totalDailySpentCash += item.amount;
+                }
+            });
+            const totalDailySpent = totalDailySpentBkash + totalDailySpentCash;
+
+            // Computed Cumulative Outcomes
+            const totalCommittedOutflow = deposit + familyBudgetInput + totalPersFixedBkash + totalPersFixedCash;
+            const personalAvailablePocket = baseMoney - totalCommittedOutflow - totalDailySpent;
+            
+            const dailyAverageRemaining = personalAvailablePocket / 30;
+            const totalbKashFlow = totalFamBkash + totalPersFixedBkash + totalDailySpentBkash;
+
+            // UI warning feedback banner
+            const toastAlert = document.getElementById('toastAlert');
+            const toastMessage = document.getElementById('toastMessage');
+            if (familyHandCash < 0) {
+                toastAlert.classList.remove('hidden');
+                toastMessage.innerText = `বিকাশ ফ্যামিলি খরচ (৳${totalFamBkash.toLocaleString()}) আপনার মোট ফ্যামিলি বাজেট (৳${familyBudgetInput.toLocaleString()}) ছাড়িয়ে গেছে! বাসার জন্য হ্যান্ড ক্যাশ নেগেটিভ (৳${familyHandCash.toLocaleString()})।`;
+            } else if (personalAvailablePocket < 0) {
+                toastAlert.classList.remove('hidden');
+                toastMessage.innerText = `মোট খরচ (৳${(totalCommittedOutflow + totalDailySpent).toLocaleString()}) আপনার শুরুর বেস মানি ছাড়িয়ে গেছে! পকেট অবশিষ্ট ব্যালেন্স নেগেটিভ (৳${personalAvailablePocket.toLocaleString()})।`;
+            } else {
+                toastAlert.classList.add('hidden');
+            }
+
+            // Sync and update Date / Month Cycle label (Automated Start Date Tracking)
+            const cycleDates = calculateBillingCycleDates(currentMonth, cycleStartDay);
+            document.getElementById('cycleRangeLabel').innerText = cycleDates;
+
+            // Sync and update Dashboard elements
+            document.getElementById('summaryMonthName').innerText = currentMonth;
+            document.getElementById('printMonthName').innerText = currentMonth;
+            document.getElementById('printDateString').innerText = new Date().toLocaleDateString('bn-BD', { year: 'numeric', month: 'long', day: 'numeric' });
+
+            document.getElementById('dashTotalFamily').innerText = formatTaka(familyBudgetInput);
+            document.getElementById('dashTotalFamBkash').innerText = formatTaka(totalFamBkash);
+            document.getElementById('dashTotalFamCash').innerText = formatTaka(totalFamCash);
+            document.getElementById('dashHandCash').innerText = formatTaka(familyHandCash);
+
+            document.getElementById('dashTotalBkash').innerText = formatTaka(totalbKashFlow);
+            document.getElementById('dashTotalOutflow').innerText = formatTaka(totalCommittedOutflow);
+            document.getElementById('dashDailySpendsTotal').innerText = formatTaka(totalDailySpent);
+            document.getElementById('dashPersonalAvailable').innerText = formatTaka(personalAvailablePocket);
+            document.getElementById('dashDailyAvg').innerText = formatTaka(dailyAverageRemaining);
+
+            // Sync and update Statement metrics
+            document.getElementById('statBase').innerText = formatTaka(baseMoney);
+            document.getElementById('statSavings').innerText = formatTaka(deposit);
+            document.getElementById('statFamilyBudget').innerText = formatTaka(familyBudgetInput);
+            document.getElementById('statHandCash').innerText = formatTaka(familyHandCash);
+            document.getElementById('statTotalBkash').innerText = formatTaka(totalbKashFlow);
+            document.getElementById('statDailyTotal').innerText = formatTaka(totalDailySpent);
+            document.getElementById('statPocket').innerText = formatTaka(personalAvailablePocket);
+
+            // Render sub listings
+            if (!skipListRedraw) {
+                renderFamilyListUI();
+                renderPersonalListUI();
+                renderDailyListUI();
+            }
+
+            renderTransitionLedger(baseMoney, deposit, familyHandCash, familyBudgetInput, personalAvailablePocket);
+        }
+
+        // Calculates localized dynamic billing cycle dates based on custom pay date
+        function calculateBillingCycleDates(monthName, startDay) {
+            const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+            const monthBengali = {
+                "January": "জানুয়ারি", "February": "ফেব্রুয়ারি", "March": "মার্চ", "April": "এপ্রিল", 
+                "May": "মে", "June": "জুন", "July": "জুলাই", "August": "আগস্ট", 
+                "September": "সেপ্টেম্বর", "October": "অক্টোবর", "November": "নভেম্বর", "December": "ডিসেম্বর"
+            };
+            const monthIndex = months.indexOf(monthName);
+            const currentYear = new Date().getFullYear();
+
+            // Construct starting date of billing cycle
+            const startDate = new Date(currentYear, monthIndex, startDay);
+            // Construct end date (1 month later minus 1 day)
+            const endDate = new Date(currentYear, monthIndex + 1, startDay - 1);
+
+            const formatBn = (date) => {
+                const day = String(date.getDate()).padStart(2, '0');
+                const mName = months[date.getMonth()];
+                const bName = monthBengali[mName] || mName;
+                const year = String(date.getFullYear());
+                
+                // Translate numbers to Bengali numeral strings
+                const convertToBengali = (numStr) => {
+                    const bnDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+                    return numStr.split('').map(char => isNaN(parseInt(char)) ? char : bnDigits[parseInt(char)]).join('');
+                };
+
+                return convertToBengali(day) + " " + bName + ", " + convertToBengali(year);
+            };
+
+            return formatBn(startDate) + " - " + formatBn(endDate);
+        }
+
+        // Dynamic inline render of Family splits list
+        function renderFamilyListUI() {
+            const container = document.getElementById('familyCostList');
+            container.innerHTML = "";
+
+            if(familyItems.length === 0) {
+                container.innerHTML = `<span class="text-xs text-slate-400 italic block text-center py-2">কোনো ফ্যামিলি খরচ যোগ করা হয়নি</span>`;
+                return;
+            }
+
+            familyItems.forEach(item => {
+                const elementHTML = `
+                    <div class="flex items-center justify-between p-2.5 bg-slate-50 border border-slate-100 rounded-2xl gap-2 shadow-sm">
+                        <div class="flex items-center gap-2 flex-1">
+                            <input type="text" value="${item.name}" oninput="updateFamilyItemName(${item.id}, this.value)" onblur="saveAndCalculate()"
+                                class="bg-transparent border-b border-transparent hover:border-slate-200 focus:border-pink-500 focus:outline-none text-xs font-semibold text-slate-700 w-full px-1 py-0.5 rounded transition-all">
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <label class="flex items-center gap-1 cursor-pointer select-none">
+                                <input type="checkbox" ${item.isBkash ? 'checked' : ''} onchange="toggleFamilyItemBkash(${item.id})"
+                                    class="rounded border-slate-300 text-pink-600 focus:ring-0 w-3.5 h-3.5">
+                                <span class="text-[10px] text-slate-500 font-bold uppercase">${item.isBkash ? 'bKash' : 'Cash'}</span>
+                            </label>
+                            <div class="relative w-20">
+                                <span class="absolute inset-y-0 left-1.5 flex items-center text-slate-400 text-[10px]">৳</span>
+                                <input type="number" value="${item.amount}" oninput="updateFamilyItemAmount(${item.id}, this.value)" onblur="saveAndCalculate()"
+                                    class="w-full pl-4 pr-1 py-0.5 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-800 text-right focus:outline-none focus:ring-1 focus:ring-brand-500 font-sans">
+                            </div>
+                            <button onclick="deleteFamilyItem(${item.id})" class="text-slate-400 hover:text-rose-500 p-1 text-xs font-black transition-colors">✕</button>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += elementHTML;
+            });
+        }
+
+        // Dynamic inline render of Personal splits list
+        function renderPersonalListUI() {
+            const container = document.getElementById('personalCostList');
+            container.innerHTML = "";
+
+            if(personalItems.length === 0) {
+                container.innerHTML = `<span class="text-xs text-slate-400 italic block text-center py-2">কোনো পার্সোনাল খরচ যোগ করা হয়নি</span>`;
+                return;
+            }
+
+            personalItems.forEach(item => {
+                const elementHTML = `
+                    <div class="flex items-center justify-between p-2.5 bg-slate-50 border border-slate-100 rounded-2xl gap-2 shadow-sm">
+                        <div class="flex items-center gap-2 flex-1">
+                            <input type="text" value="${item.name}" oninput="updatePersonalItemName(${item.id}, this.value)" onblur="saveAndCalculate()"
+                                class="bg-transparent border-b border-transparent hover:border-slate-200 focus:border-indigo-500 focus:outline-none text-xs font-semibold text-slate-700 w-full px-1 py-0.5 rounded transition-all">
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <label class="flex items-center gap-1 cursor-pointer select-none">
+                                <input type="checkbox" ${item.isBkash ? 'checked' : ''} onchange="togglePersonalItemBkash(${item.id})"
+                                    class="rounded border-slate-300 text-indigo-600 focus:ring-0 w-3.5 h-3.5">
+                                <span class="text-[10px] text-slate-500 font-bold uppercase">${item.isBkash ? 'bKash' : 'Cash'}</span>
+                            </label>
+                            <div class="relative w-20">
+                                <span class="absolute inset-y-0 left-1.5 flex items-center text-slate-400 text-[10px]">৳</span>
+                                <input type="number" value="${item.amount}" oninput="updatePersonalItemAmount(${item.id}, this.value)" onblur="saveAndCalculate()"
+                                    class="w-full pl-4 pr-1 py-0.5 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-800 text-right focus:outline-none focus:ring-1 focus:ring-indigo-500 font-sans">
+                            </div>
+                            <button onclick="deletePersonalItem(${item.id})" class="text-slate-400 hover:text-rose-500 p-1 text-xs font-black transition-colors">✕</button>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += elementHTML;
+            });
+        }
+
+        // Dynamic inline render of Daily variables spent list
+        function renderDailyListUI() {
+            const container = document.getElementById('dailyExpenseList');
+            container.innerHTML = "";
+
+            if(dailyExpenses.length === 0) {
+                container.innerHTML = `<span class="text-xs text-slate-400 italic block text-center py-3">আজকে এখন পর্যন্ত কোনো খরচ যোগ করেননি</span>`;
+                return;
+            }
+
+            dailyExpenses.forEach(item => {
+                const elementHTML = `
+                    <div class="flex items-center justify-between p-2.5 bg-slate-50 border border-slate-100 rounded-2xl gap-2 shadow-sm">
+                        <div class="flex items-center gap-2 flex-1">
+                            <input type="text" value="${item.name}" oninput="updateDailyExpenseName(${item.id}, this.value)" onblur="saveAndCalculate()"
+                                class="bg-transparent border-b border-transparent hover:border-slate-200 focus:border-amber-500 focus:outline-none text-xs font-semibold text-slate-700 w-full px-1 py-0.5 rounded transition-all">
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <label class="flex items-center gap-1 cursor-pointer select-none">
+                                <input type="checkbox" ${item.type === 'bkash' ? 'checked' : ''} onchange="toggleDailyExpenseType(${item.id})"
+                                    class="rounded border-slate-300 text-amber-600 focus:ring-0 w-3.5 h-3.5">
+                                <span class="text-[10px] text-slate-500 font-bold uppercase">${item.type === 'bkash' ? 'bKash' : 'Cash'}</span>
+                            </label>
+                            <div class="relative w-20">
+                                <span class="absolute inset-y-0 left-1.5 flex items-center text-slate-400 text-[10px]">৳</span>
+                                <input type="number" value="${item.amount}" oninput="updateDailyExpenseAmount(${item.id}, this.value)" onblur="saveAndCalculate()"
+                                    class="w-full pl-4 pr-1 py-0.5 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-800 text-right focus:outline-none focus:ring-1 focus:ring-amber-500 font-sans">
+                            </div>
+                            <button onclick="deleteDailyExpense(${item.id})" class="text-slate-400 hover:text-rose-500 p-1 text-xs font-black transition-colors">✕</button>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += elementHTML;
+            });
+        }
+
+        // Transition ledger progressive balance thread
+        function renderTransitionLedger(baseMoney, deposit, familyHandCash, familyBudgetInput, personalAvailablePocket) {
+            const container = document.getElementById('statementRows');
+            container.innerHTML = "";
+
+            let rollingBalance = baseMoney;
+            let stepNum = 1;
+
+            // Step 0: Starting point
+            appendStatementRow(container, 0, "Base Money ( শুরুর ব্যালেন্স )", 0, rollingBalance);
+
+            // Step 1: Deposit savings
+            if (deposit > 0) {
+                rollingBalance -= deposit;
+                appendStatementRow(container, stepNum++, "ডিপোজিট / সঞ্চয় (Bank Savings)", deposit, rollingBalance);
+            }
+
+            // Step 2: bKash family expenses
+            familyItems.forEach(item => {
+                if (item.isBkash) {
+                    rollingBalance -= item.amount;
+                    appendStatementRow(container, stepNum++, `${item.name} (বিকাশ ফ্যামিলি)`, item.amount, rollingBalance);
+                }
+            });
+
+            // Step 3: Direct Hand cash
+            if (familyHandCash > 0) {
+                rollingBalance -= familyHandCash;
+                appendStatementRow(container, stepNum++, "বাসার নগদ খরচ (Family Hand Cash)", familyHandCash, rollingBalance);
+            }
+
+            // Step 4: Personal committed splits
+            personalItems.forEach(item => {
+                rollingBalance -= item.amount;
+                appendStatementRow(container, stepNum++, `${item.name} (পার্সোনাল)`, item.amount, rollingBalance);
+            });
+
+            // Step 5: Daily variables spent logs (always append dynamically step-by-step downwards)
+            dailyExpenses.forEach(item => {
+                rollingBalance -= item.amount;
+                const payMethod = item.type === 'bkash' ? 'bKash' : 'ক্যাশ';
+                appendStatementRow(container, stepNum++, `${item.name} (${payMethod} দৈনিক খরচ)`, item.amount, rollingBalance);
+            });
+
+            // End pocket status summary
+            const finalRowHTML = `
+                <tr class="bg-indigo-50/55 font-black border-t-2 border-slate-200 font-sans text-xs">
+                    <td class="py-3 px-3 text-center text-indigo-600">🏆</td>
+                    <td class="py-3 px-3 text-slate-800">অবশিষ্ট পকেট মানি (Pocket Cash)</td>
+                    <td class="py-3 px-3 text-right">—</td>
+                    <td class="py-3 px-3 text-right text-indigo-600 font-black">${formatTaka(personalAvailablePocket)}</td>
+                </tr>
+            `;
+            container.innerHTML += finalRowHTML;
+        }
+
+        function appendStatementRow(targetContainer, step, itemTitle, outflowAmount, remainingBalance) {
+            const costFormatted = outflowAmount > 0 ? `-${formatTaka(outflowAmount)}` : "—";
+            const costColorClass = outflowAmount > 0 ? "text-rose-500" : "text-slate-400";
+
+            const rowHTML = `
+                <tr class="hover:bg-slate-50/50 font-sans text-xs">
+                    <td class="py-2.5 px-3 text-center text-slate-400 font-bold text-[10px]">${step}</td>
+                    <td class="py-2.5 px-3 font-semibold text-slate-700">${itemTitle}</td>
+                    <td class="py-2.5 px-3 text-right font-bold ${costColorClass}">${costFormatted}</td>
+                    <td class="py-2.5 px-3 text-right font-extrabold text-slate-800">${formatTaka(remainingBalance)}</td>
+                </tr>
+            `;
+            targetContainer.innerHTML += rowHTML;
+        }
+
+        function formatTaka(amount) {
+            return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'BDT', minimumFractionDigits: 0, maximumFractionDigits: 0 })
+                .format(amount)
+                .replace("BDT", "")
+                .trim() + " ৳";
+        }
+
+        // Custom PDF Engine that cleanly prints the existing layout directly using the browser native engine on A4
+        function exportToPDF() {
+            // Simply switch active tab to 'statement' so it is visible, and call window.print()
+            // The custom CSS @media print block will cleanly isolate the statement element matching Screenshot_73.png perfectly
+            switchTab('statement');
+            
+            // Give layout a tiny timeout to render cleanly before executing print dialog
+            setTimeout(() => {
+                window.print();
+            }, 150);
+        }
+
+        // Wipe clean the whole database state back to raw defaults
+        function resetAll() {
+            localStorage.removeItem(BASE_STORAGE_KEY);
+            localStorage.removeItem(LAST_ACTIVE_MONTH_KEY);
+            
+            // Reset state values inside memory to a completely blank cycle setup
+            familyItems = [];
+            personalItems = [];
+            dailyExpenses = [];
+            
+            document.getElementById('baseMoney').value = 0;
+            document.getElementById('deposit').value = 0;
+            document.getElementById('familyBudget').value = 0;
+            document.getElementById('cycleStartDay').value = 7;
+            
+            // Re-render UI empty
+            saveAndCalculate();
+            switchTab('inputs');
+
+            // Success feedback toast animation
+            const resetAlert = document.getElementById('resetSuccessAlert');
+            resetAlert.classList.remove('hidden');
+            setTimeout(() => {
+                resetAlert.classList.add('hidden');
+            }, 3000);
+        }
+
+        // Initial setup and date trackers loader on startup
+        window.onload = function() {
+            const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+            
+            // Try to auto-detect system current Month to suggest setup switches
+            const systemDate = new Date();
+            const currentSystemMonth = months[systemDate.getMonth()];
+            const systemDay = systemDate.getDate();
+
+            // Retrieve database or boot up fresh active selector
+            const allDb = getCompleteDatabase();
+            const lastActiveMonth = localStorage.getItem(LAST_ACTIVE_MONTH_KEY) || currentSystemMonth;
+
+            currentMonth = lastActiveMonth;
+            document.getElementById('monthSelector').value = currentMonth;
+
+            if (allDb[currentMonth]) {
+                loadStateFromDatabase(allDb[currentMonth]);
+            } else {
+                // Check if previous saved month has configuration to rollover
+                const prevMonth = getPreviousMonthName(currentMonth);
+                if (allDb[prevMonth]) {
+                    document.getElementById('rolloverModal').classList.remove('hidden');
+                } else {
+                    loadFreshTemplates();
+                }
+            }
+
+            // If the user has visited in a previous billing month and current date passes salary cycle start day, show rollover option
+            const lastConfig = allDb[currentMonth]?.config;
+            const cycleDay = lastConfig ? lastConfig.cycleStartDay : 7;
+            if (systemDay >= cycleDay && currentSystemMonth !== currentMonth) {
+                // User has crossed into next month cycle!
+                currentMonth = currentSystemMonth;
+                document.getElementById('monthSelector').value = currentMonth;
+                document.getElementById('rolloverModal').classList.remove('hidden');
+            }
+
+            saveAndCalculate();
+            switchTab('inputs');
+        }
+    </script>
+</body>
+</html>
